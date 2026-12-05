@@ -1,0 +1,21 @@
+<h1>投稿編集</h1>
+
+<%= form_with model: @tweet do |form| %>
+
+  <div>
+    <%= form.label :body, "投稿内容" %>
+    <%= form.text_area :body %>
+  </div>
+
+  <div>
+    <%= form.label :start_time, "日時" %>
+    <%= form.datetime_local_field :start_time %>
+  </div>
+
+  <div>
+    <%= form.submit "更新する" %>
+  </div>
+
+<% end %>
+
+<%= link_to "投稿詳細に戻る", tweet_path(@tweet) %>

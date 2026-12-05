@@ -1,0 +1,15 @@
+<h1><%= @owner.email %>のカレンダー</h1>
+
+<p>このカレンダーは閲覧のみ可能です。</p>
+
+<%= month_calendar events: @calendar_tweets do |date, tweets| %>
+  <%= date.day %>
+
+  <% tweets.each do |tweet| %>
+    <div>
+      <%= tweet.body %>
+    </div>
+  <% end %>
+<% end %>
+
+<%= link_to "自分のカレンダーに戻る", tweets_path %>

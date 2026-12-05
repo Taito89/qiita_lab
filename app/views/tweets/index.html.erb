@@ -1,0 +1,108 @@
+<h1>投稿一覧</h1>
+
+<%= link_to "新規投稿", new_tweet_path %>
+<h3>投稿を検索</h3>
+
+<%= form_with url: tweets_path, method: :get do %>
+  <%= text_field_tag :search, params[:search] %>
+  <%= submit_tag "検索する" %>
+<% end %>
+
+<%= page_entries_info @tweets %>
+<%= paginate @tweets %>
+
+<% @tweets.each do |tweet| %>
+  <div>
+    <p><%= tweet.body %></p>
+    <% if tweet.image.attached? %>
+      <%= image_tag tweet.image, size: "250x200" %>
+    <% end %>
+
+    <% if (video_id = find_youtube_url(tweet.youtube_url)) %>
+      <iframe
+        width="560"
+        height="315"
+        src="https://www.youtube.com/embed/<%= video_id %>"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    <% end %>
+
+    <%= link_to "詳細", tweet_path(tweet) %>
+    <%= link_to "編集", edit_tweet_path(tweet) %>
+
+    <%= button_to "削除", tweet_path(tweet),
+        method: :delete,
+        data: { turbo_confirm: "本当に削除しますか？" } %>
+  </div>
+
+  <% if current_user.already_liked?(tweet) %>
+    <%= button_to "いいねを取り消す（#{tweet.likes.count}）",
+        tweet_like_path(tweet, current_user.likes.find_by!(tweet_id: tweet.id)),
+        method: :delete %>
+  <% else %>
+    <%= button_to "いいね（#{tweet.likes.count}）",
+        tweet_likes_path(tweet),
+        method: :post %>
+  <% end %>
+
+
+<% end %>
+
+<h1>カレンダー</h1>
+
+<%= link_to "＋予定を追加", new_tweet_path %>
+
+<%= month_calendar events: @calendar_tweets do |date, tweets| %>
+  <div>
+    <%= date.day %>
+  </div>
+
+  <% tweets.each do |tweet| %>
+    <div>
+      <%= link_to tweet.body, tweet_path(tweet) %>
+    </div>
+  <% end %>
+<% end %>
+
+
+<h2>カレンダーを共有する</h2>
+
+<%= form_with scope: :calendar_share,
+              url: calendar_shares_path,
+              method: :post do |f| %>
+  <div>
+    <%= f.label :email, "共有相手のメールアドレス" %>
+    <%= f.email_field :email, required: true %>
+  </div>
+
+  <%= f.submit "カレンダーを共有する" %>
+<% end %>
+
+<h3>共有している相手</h3>
+
+<% @calendar_shares_given.each do |share| %>
+  <div>
+    <%= share.shared_with.email %>
+
+    <%= button_to "共有を解除する",
+                  calendar_share_path(share),
+                  method: :delete %>
+  </div>
+<% end %>
+
+<h3>共有されているカレンダー</h3>
+
+<% @calendar_owners.each do |owner| %>
+  <div>
+    <%= link_to "#{owner.email}のカレンダー",
+                shared_calendar_path(user_id: owner.id) %>
+  </div>
+<% end %>
+
+
+
+<%= button_to "ログアウト", destroy_user_session_path, method: :delete %>
+

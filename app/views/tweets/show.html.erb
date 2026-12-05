@@ -1,0 +1,53 @@
+<h1>投稿詳細</h1>
+
+<p>
+  <strong>投稿内容：</strong>
+  <%= @tweet.body %>
+  <% if current_user.already_liked?(@tweet) %>
+    <%= button_to "いいねを取り消す（#{@tweet.likes.count}）",
+        tweet_like_path(@tweet, current_user.likes.find_by!(tweet_id: @tweet.id)),
+        method: :delete %>
+  <% else %>
+    <%= button_to "いいね（#{@tweet.likes.count}）",
+        tweet_likes_path(@tweet),
+        method: :post %>
+  <% end %>
+
+</p>
+
+
+<h2>いいねしたユーザー</h2>
+
+<ul>
+  <% @tweet.liked_users.each do |user| %>
+    <li><%= user.email %></li>
+  <% end %>
+</ul>
+
+
+
+<% if @tweet.image.attached? %>
+  <div>
+    <strong>投稿画像：</strong>
+    <%= image_tag @tweet.image, size: "250x200" %>
+  </div>
+<% end %>
+
+<% if (video_id = find_youtube_url(@tweet.youtube_url)) %>
+  <iframe
+    width="560"
+    height="315"
+    src="https://www.youtube.com/embed/<%= video_id %>"
+    title="YouTube video player"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen>
+  </iframe>
+<% end %>
+
+<%= link_to "編集する", edit_tweet_path(@tweet) %>
+<%= link_to "投稿一覧に戻る", tweets_path %>
+
+<%= button_to "削除する", tweet_path(@tweet),
+    method: :delete,
+    data: { turbo_confirm: "本当に削除しますか？" } %>
